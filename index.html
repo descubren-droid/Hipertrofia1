@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#17251d">
+<link rel="manifest" href="manifest.json">
+<title>Mi Hipertrofia</title>
+<style>
+:root{--bg:#101512;--panel:#1b241e;--panel2:#222e26;--text:#f2f5f2;--muted:#aab8ad;--accent:#a8e063;--line:#344238;--danger:#ff8c83}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px system-ui,-apple-system,Segoe UI,sans-serif;padding:0 0 env(safe-area-inset-bottom)}
+header{padding:22px 18px 16px;background:linear-gradient(135deg,#203328,#17251d);position:sticky;top:0;z-index:2;border-bottom:1px solid var(--line)}
+h1{font-size:24px;margin:0 0 5px}header p{margin:0;color:var(--muted);font-size:13px}
+main{max-width:760px;margin:auto;padding:14px;display:grid;gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:15px}
+.row{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.stat{background:var(--panel2);padding:10px;border-radius:12px}.stat small{display:block;color:var(--muted);font-size:11px}.stat strong{font-size:20px}
+select,input,textarea,button{font:inherit;color:var(--text);background:#121a15;border:1px solid var(--line);border-radius:10px;padding:10px;min-width:0}
+select{width:100%}input[type=number]{width:100%}button{cursor:pointer;background:var(--panel2);font-weight:600}button.primary{background:var(--accent);color:#182116;border-color:var(--accent)}button.small{font-size:13px;padding:7px 10px}
+.daynav{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:12px 0}.daynav button{padding:9px 2px;font-size:12px}.daynav button.active{background:var(--accent);color:#172116;border-color:var(--accent)}
+.progress{height:8px;background:#344238;border-radius:99px;overflow:hidden;margin:10px 0}.progress span{display:block;height:100%;background:var(--accent);width:0}
+.exercise{border:1px solid var(--line);border-radius:13px;padding:12px;margin:9px 0;background:#19211b}
+.exhead{display:flex;gap:10px;align-items:flex-start}.exhead label{font-weight:700;flex:1}.prescription{color:var(--muted);font-size:13px;margin:3px 0 10px}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:8px}.fields label{font-size:12px;color:var(--muted)}.fields input{margin-top:4px}
+.check{width:22px;height:22px;accent-color:var(--accent)}
+h2{font-size:18px;margin:0 0 10px}h3{font-size:15px;margin:0 0 8px}.muted{color:var(--muted);font-size:13px}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.formgrid label{font-size:12px;color:var(--muted)}.formgrid input,.formgrid select{margin-top:4px}
+.actions{display:flex;flex-wrap:wrap;gap:8px}.actions button{flex:1}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:8px 5px;border-bottom:1px solid var(--line)}th{color:var(--muted)}
+details{border-top:1px solid var(--line);padding-top:10px;margin-top:10px}summary{cursor:pointer;font-weight:600}
+canvas{width:100%;height:180px;background:#121a15;border-radius:12px}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:10px 20px 25px}
+@media(min-width:650px){main{grid-template-columns:1fr 1fr}.wide{grid-column:1/-1}}
+</style>
+</head>
+<body>
+<header><h1>🏋️ Mi Hipertrofia</h1><p>5 días · Masa muscular + cardio · Registro personal</p></header>
+<main>
+<section class="card wide">
+<div class="row"><div><strong>Semana de entrenamiento</strong><div class="muted">Marca tus ejercicios y registra cada sesión.</div></div><div style="width:110px"><input id="week" type="number" min="1" value="1" aria-label="Semana"></div></div>
+<div class="stats"><div class="stat"><small>Ejercicios hechos</small><strong id="doneStat">0/30</strong></div><div class="stat"><small>Progreso</small><strong id="percentStat">0%</strong></div><div class="stat"><small>Sesiones completas</small><strong id="sessionsStat">0/5</strong></div></div>
+<div class="progress"><span id="overallBar"></span></div>
+<div class="daynav" id="daynav"></div>
+<div class="row"><div><h2 id="dayTitle">Día 1</h2><div class="muted" id="dayFocus"></div></div><span class="muted" id="dayCount"></span></div>
+<div class="progress"><span id="dayBar"></span></div>
+<div id="exerciseList"></div>
+</section>
+<section class="card">
+<h2>Cardio de hoy</h2>
+<p class="muted" id="cardioGoal"></p>
+<div class="formgrid">
+<label>Máquina<select id="cardioMachine"><option>Bicicleta estática</option><option>SkiErg</option><option>Remo</option><option>Elíptica</option><option>Cinta de correr</option></select></label>
+<label>Minutos<input id="cardioMinutes" type="number" min="0" placeholder="Ej. 15"></label>
+<label>Intensidad (1-10)<select id="cardioIntensity"><option>3</option><option selected>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select></label>
+<label>Distancia / calorías<input id="cardioExtra" placeholder="Opcional"></label>
+</div>
+<button class="primary" id="saveCardio" style="width:100%;margin-top:10px">Guardar cardio</button>
+<p class="muted" id="cardioSaved"></p>
+</section>
+<section class="card">
+<h2>Control corporal semanal</h2>
+<div class="formgrid">
+<label>Peso (kg)<input id="weight" type="number" step=".1" placeholder="75"></label>
+<label>Cintura (cm)<input id="waist" type="number" step=".1" placeholder="Opcional"></label>
+<label>Horas de sueño promedio<input id="sleep" type="number" step=".1" placeholder="7.5"></label>
+<label>Energía (1-5)<select id="energy"><option value="">Seleccionar</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label>
+</div>
+<label class="muted" for="notes">Notas de la semana</label><textarea id="notes" rows="3" style="width:100%;margin-top:4px" placeholder="Recuperación, molestias, progresos..."></textarea>
+<button class="primary" id="saveWeek" style="width:100%;margin-top:10px">Guardar semana</button>
+</section>
+<section class="card wide">
+<h2>Historial y progreso</h2>
+<p class="muted">Guarda una semana para verla aquí. El historial y los registros se conservan en este navegador.</p>
+<div id="history"></div>
+<canvas id="chart" width="700" height="180" aria-label="Gráfica de peso corporal"></canvas>
+</section>
+<section class="card wide">
+<h2>Guardar / recuperar datos</h2>
+<p class="muted">Tus datos se guardan automáticamente en este dispositivo. Exporta una copia de seguridad de vez en cuando.</p>
+<div class="actions"><button id="export">Exportar copia</button><button id="importBtn">Importar copia</button><button id="reset" style="color:var(--danger)">Borrar datos</button></div>
+<input type="file" id="importFile" accept="application/json" hidden>
+</section>
+</main>
+<footer>Entrena con técnica y deja 1-3 repeticiones en reserva. Ajusta piernas a un rango cómodo y sin dolor.</footer>
+<script>
+const days=[
+{name:"Día 1 · Pecho + espalda",focus:"Tren superior · fuerza e hipertrofia",cardio:"Bicicleta estática · 15 min",mins:15,ex:[["Press banca",4,"6-10"],["Jalón al pecho",4,"8-12"],["Press inclinado mancuernas",3,"8-12"],["Remo sentado polea",3,"8-12"],["Peck deck",3,"12-15"],["Face pull",3,"12-15"]]},
+{name:"Día 2 · Piernas + glúteos",focus:"Tren inferior · control y técnica",cardio:"Bicicleta suave · 10 min",mins:10,ex:[["Prensa de piernas",3,"10-12"],["Hip thrust",4,"8-12"],["Peso muerto rumano",3,"8-10"],["Curl femoral sentado",3,"10-15"],["Abducción de cadera",3,"12-20"],["Gemelos sentado",3,"12-15"]]},
+{name:"Día 3 · Espalda + bíceps",focus:"Tracción · espalda fuerte",cardio:"Bicicleta o remo suave · 20 min",mins:20,ex:[["Jalón / dominadas asistidas",4,"8-12"],["Remo con pecho apoyado",4,"8-12"],["Remo unilateral polea",3,"10-12"],["Pájaros deltoide posterior",3,"12-15"],["Curl bíceps con barra",3,"8-12"],["Curl martillo",3,"10-12"]]},
+{name:"Día 4 · Hombros + pecho + tríceps",focus:"Empuje · volumen muscular",cardio:"SkiErg · 15 min",mins:15,ex:[["Press hombros en máquina",3,"8-12"],["Elevaciones laterales",4,"12-20"],["Press inclinado en máquina",3,"10-12"],["Cruce de poleas",3,"12-15"],["Tríceps en polea",3,"10-15"],["Tríceps sobre cabeza",2,"12-15"]]},
+{name:"Día 5 · Posterior + brazos",focus:"Piernas posterior, brazos y cardio",cardio:"Bicicleta o elíptica · 25 min",mins:25,ex:[["Peso muerto rumano mancuernas",3,"10"],["Curl femoral tumbado",3,"12-15"],["Hip thrust ligero",3,"12"],["Curl bíceps en polea",3,"12"],["Tríceps con cuerda",3,"12"],["Abdominales en polea",3,"15"]]}
+];
+const $=id=>document.getElementById(id);
+let data=JSON.parse(localStorage.getItem("hypertrophyApp_v1")||'{"sessions":{},"weeks":{}}');
+let currentDay=0;
+function wk(){return String(Math.max(1,Number($("week").value)||1))}
+function key(){return wk()+"_"+currentDay}
+function save(){localStorage.setItem("hypertrophyApp_v1",JSON.stringify(data));renderStats();renderHistory()}
+function ensureSession(){data.sessions[key()] ||= {ex:{},cardio:{}};return data.sessions[key()]}
+function renderNav(){ $("daynav").innerHTML=days.map((d,i)=>`<button class="${i===currentDay?'active':''}" data-day="${i}">Día ${i+1}</button>`).join("");$("daynav").querySelectorAll("button").forEach(b=>b.onclick=()=>{saveInputs();currentDay=+b.dataset.day;render()})}
+function renderExercises(){const s=ensureSession();$("dayTitle").textContent=days[currentDay].name;$("dayFocus").textContent=days[currentDay].focus;
+$("exerciseList").innerHTML=days[currentDay].ex.map((e,i)=>{const r=s.ex[i]||{};return `<div class="exercise"><div class="exhead"><input class="check" type="checkbox" data-i="${i}" ${r.done?'checked':''}><label>${i+1}. ${e[0]}</label></div><div class="prescription">${e[1]} series × ${e[2]} repeticiones</div><div class="fields"><label>Peso utilizado (kg)<input type="number" step=".25" data-field="weight" data-i="${i}" value="${r.weight||''}" placeholder="Ej. 40"></label><label>Repeticiones reales<input data-field="reps" data-i="${i}" value="${r.reps||''}" placeholder="10 / 10 / 9"></label></div></div>`}).join("");
+$("exerciseList").querySelectorAll("input").forEach(inp=>inp.addEventListener("change",()=>{const i=+inp.dataset.i;const ss=ensureSession();ss.ex[i] ||= {};if(inp.type==="checkbox")ss.ex[i].done=inp.checked;else ss.ex[i][inp.dataset.field]=inp.value;save()}));
+const c=s.cardio||{};$("cardioMachine").value=c.machine||days[currentDay].cardio.split(" · ")[0];$("cardioMinutes").value=c.minutes||"";$("cardioIntensity").value=c.intensity||"4";$("cardioExtra").value=c.extra||"";$("cardioSaved").textContent=c.minutes?`Registrado: ${c.machine}, ${c.minutes} min, intensidad ${c.intensity}/10`:"Todavía no has guardado el cardio de hoy.";
+$("cardioGoal").textContent="Objetivo orientativo: "+days[currentDay].cardio}
+function saveInputs(){const s=ensureSession();$("exerciseList").querySelectorAll("input:not([type=checkbox])").forEach(inp=>{const i=+inp.dataset.i;s.ex[i] ||= {};s.ex[i][inp.dataset.field]=inp.value});save()}
+function renderStats(){let done=0,total=30,completeDays=0;days.forEach((d,di)=>{const s=data.sessions[wk()+"_"+di];let n=0;d.ex.forEach((e,i)=>{if(s?.ex?.[i]?.done){done++;n++}});if(n===d.ex.length)completeDays++});$("doneStat").textContent=done+"/"+total;$("percentStat").textContent=Math.round(done/total*100)+"%";$("sessionsStat").textContent=completeDays+"/5";$("overallBar").style.width=(done/total*100)+"%";const n=days[currentDay].ex.filter((e,i)=>data.sessions[key()]?.ex?.[i]?.done).length;$("dayCount").textContent=n+"/"+days[currentDay].ex.length+" ejercicios";$("dayBar").style.width=(n/days[currentDay].ex.length*100)+"%"}
+function renderHistory(){const weeks=Object.keys(data.weeks).sort((a,b)=>+a-+b);$("history").innerHTML=weeks.length?`<table><thead><tr><th>Semana</th><th>Peso</th><th>Cintura</th><th>Notas</th></tr></thead><tbody>${weeks.map(w=>{const x=data.weeks[w];return `<tr><td>${w}</td><td>${x.weight||"—"} kg</td><td>${x.waist||"—"} cm</td><td>${(x.notes||"").replace(/</g,"&lt;")}</td></tr>`}).join("")}</tbody></table>`:"<p class='muted'>Aún no hay semanas guardadas.</p>";drawChart(weeks)}
+function drawChart(weeks){const c=$("chart"),ctx=c.getContext("2d");ctx.clearRect(0,0,c.width,c.height);ctx.fillStyle="#aab8ad";ctx.font="14px system-ui";ctx.fillText("Peso corporal (kg)",12,20);const pts=weeks.map(w=>({w:+w,v:Number(data.weeks[w].weight)})).filter(p=>p.v>0);if(!pts.length){ctx.fillText("Guarda el peso semanal para ver tu evolución.",12,50);return}const min=Math.min(...pts.map(p=>p.v))-1,max=Math.max(...pts.map(p=>p.v))+1;const x=i=>40+i*(c.width-80)/Math.max(1,pts.length-1),y=v=>35+(max-v)*(c.height-65)/(max-min||1);ctx.strokeStyle="#a8e063";ctx.lineWidth=3;ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(x(i),y(p.v)):ctx.moveTo(x(i),y(p.v)));ctx.stroke();pts.forEach((p,i)=>{ctx.fillStyle="#a8e063";ctx.beginPath();ctx.arc(x(i),y(p.v),5,0,Math.PI*2);ctx.fill();ctx.fillStyle="#f2f5f2";ctx.fillText(p.v+"kg",x(i)-18,y(p.v)-10);ctx.fillStyle="#aab8ad";ctx.fillText("S"+p.w,x(i)-10,c.height-10)})}
+function renderWeekForm(){const w=data.weeks[wk()]||{};$("weight").value=w.weight||"";$("waist").value=w.waist||"";$("sleep").value=w.sleep||"";$("energy").value=w.energy||"";$("notes").value=w.notes||""}
+function render(){renderNav();renderExercises();renderStats();renderWeekForm()}
+$("week").addEventListener("change",()=>{saveInputs();render()});
+$("saveCardio").onclick=()=>{const s=ensureSession();s.cardio={machine:$("cardioMachine").value,minutes:$("cardioMinutes").value,intensity:$("cardioIntensity").value,extra:$("cardioExtra").value};save();renderExercises()};
+$("saveWeek").onclick=()=>{data.weeks[wk()]={weight:$("weight").value,waist:$("waist").value,sleep:$("sleep").value,energy:$("energy").value,notes:$("notes").value};save();alert("¡Semana guardada! Puedes consultar tu historial abajo.")};
+$("export").onclick=()=>{saveInputs();const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="mi-hipertrofia-copia.json";a.click();URL.revokeObjectURL(a.href)};
+$("importBtn").onclick=()=>$("importFile").click();
+$("importFile").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!d.sessions||!d.weeks)throw Error();data=d;save();render();alert("Copia restaurada correctamente.")}catch{alert("No se pudo importar. Comprueba que sea una copia válida de la app.")}};
+$("reset").onclick=()=>{if(confirm("¿Borrar todos los entrenamientos e historial de este dispositivo? Exporta antes una copia si quieres conservarlos.")){data={sessions:{},weeks:{}};save();render()}};
+if("serviceWorker" in navigator && location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js").catch(()=>{});
+render();
+</script>
+</body></html>
